@@ -376,7 +376,39 @@ function RedTape.periodToMonth(period)
     return period
 end
 
+-- Whether the map is in the southern hemisphere (a negative latitude), as vanilla's
+-- I18N:formatPeriod decides it.
+function RedTape.isSouthern()
+    local environment = g_currentMission ~= nil and g_currentMission.environment or nil
+    return environment ~= nil and environment.daylight ~= nil and environment.daylight.latitude ~= nil and
+        environment.daylight.latitude < 0
+end
+
+-- Months from periodToMonth are seasonal: period 1, the first month of spring, is always
+-- month 3, and all the seasonal logic (slurry closed period, tax months, scheme windows)
+-- works in those. A southern map calls that month September, so for display only the
+-- month is moved on six.
+function RedTape.getDisplayMonth(month)
+    if month == nil or not RedTape.isSouthern() then
+        return month
+    end
+    return (month + 6 - 1) % 12 + 1
+end
+
+-- The year to show alongside a seasonal month and the year getActualYear gave for it.
+-- getActualYear moves January and February onto the next year; on a southern map the
+-- game year starts in September, so January to August (seasonal months 7 to 12, and
+-- 1 and 2, which getActualYear has already moved) show the next year.
+function RedTape.getDisplayYear(month, year)
+    if RedTape.isSouthern() and month ~= nil and month >= 7 then
+        return year + 1
+    end
+    return year
+end
+
+-- Takes a seasonal month (see getDisplayMonth)
 function RedTape.monthToString(month)
+    month = RedTape.getDisplayMonth(month)
     if month == 1 then
         return g_i18n:getText("ui_month1")
     elseif month == 2 then
