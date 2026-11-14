@@ -47,7 +47,8 @@ end
 
 function RTEventLogItem:getTimeStampString()
     local rt = g_currentMission.RedTape
-    return string.format("%s %s %d", rt.monthToString(self.month), g_i18n:getText("rt_misc_year"), self.year)
+    return string.format("%s %s %d", rt.monthToString(self.month), g_i18n:getText("rt_misc_year"),
+        RedTape.getDisplayYear(self.month, self.year))
 end
 
 function RTEventLogItem:saveToXmlFile(xmlFile, key)
